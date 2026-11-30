@@ -18,16 +18,16 @@ export async function accessKey() {
   );
 }
 
-/** 鍵を作り直す。これまでのリンクとクッキーは使えなくなる */
+/** 鍵を作り直す。これまでのリンクとクッキーは使えなくなる（scripts/rotate-key.ts） */
 export async function rotateKey() {
   const key = randomBytes(18).toString("base64url");
   await db.setSetting(SETTING, key);
   return key;
 }
 
-/** 鍵入りのリンク。path には "/d/abc?v=2" のように検索条件を付けてよい */
+/** 鍵入りのリンク */
 export async function labUrl(path = "/") {
-  return `${config.baseUrl}${path}${path.includes("?") ? "&" : "?"}k=${await accessKey()}`;
+  return `${config.baseUrl}${path}?k=${await accessKey()}`;
 }
 
 export async function keyMatches(given: unknown) {

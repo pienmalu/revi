@@ -1,0 +1,726 @@
+/* 論文ページの見た目。黒い帯のヘッダー、書誌、Abstract、PDF の順に縦に並べる。 */
+
+:root {
+  --ink: #000;
+  --text: #333;
+  --muted: #6b6b6b;
+  --rule: #d9d9d9;
+  --panel: #f6f6f6;
+  --desk: #ebebeb;
+  --accent: #c8322b;
+  --accent-dark: #a82520;
+  --access: #b3530e;
+  --measure: 900px;
+  --gutter: 24px;
+  --header: 64px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --font:
+    "Open Sans Variable", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header) + 16px);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--text);
+  font: 400 16px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  line-break: strict;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: rgb(200 50 43 / 0.18);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+}
+
+/* ---------- ヘッダー ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #000;
+  color: #fff;
+}
+
+.site-header__bar {
+  display: flex;
+  align-items: stretch;
+  height: var(--header);
+  padding-left: var(--gutter);
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  padding-right: var(--gutter);
+  text-decoration: none;
+}
+
+.wordmark img {
+  margin: 0 -2px 0 -6px;
+}
+
+.wordmark__name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.wordmark__kind {
+  padding-left: 9px;
+  border-left: 1px solid #5a5a5a;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.site-header__random,
+.site-footer__random {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-header__random {
+  padding: 0 var(--gutter);
+  border-left: 1px solid #333;
+  transition: background-color 0.2s;
+}
+
+.site-header__random:hover {
+  background: #1f1f1f;
+}
+
+.site-header__random .icon,
+.site-footer__random .icon {
+  transition: transform 0.5s var(--ease);
+}
+
+.site-header__random:hover .icon {
+  transform: translateX(3px);
+}
+
+.site-footer__random:hover .icon {
+  transform: translateX(0.12em);
+}
+
+/* 帯の下の灰色の線。黒く伸びた分が、読み終えた量 */
+.site-header__progress {
+  height: 4px;
+  background: var(--rule);
+}
+
+.site-header__progress::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--read, 0));
+  transform-origin: left;
+}
+
+.reading-bar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 var(--gutter);
+  border-left: 1px solid #333;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease);
+}
+
+.reading-bar[data-reading="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.reading-bar__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.site-header:has(.reading-bar) .wordmark {
+  margin-right: 0;
+}
+
+/* ---------- ボタン ---------- */
+
+.button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.button:hover {
+  background: var(--accent-dark);
+}
+
+.reading-bar .button {
+  height: 36px;
+}
+
+/* ---------- 書誌 ---------- */
+
+.paper {
+  width: 100%;
+  max-width: calc(var(--measure) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 28px var(--gutter) 44px;
+}
+
+.paper > * {
+  animation: rise 0.7s var(--ease) both;
+}
+
+.paper > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+.paper > :nth-child(3) {
+  animation-delay: 0.08s;
+}
+.paper > :nth-child(4) {
+  animation-delay: 0.14s;
+}
+.paper > :nth-child(5) {
+  animation-delay: 0.2s;
+}
+.paper > :nth-child(n + 6) {
+  animation-delay: 0.28s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.breadcrumbs {
+  display: flex;
+  color: var(--muted);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.breadcrumbs > * + *::before {
+  content: ">";
+  margin: 0 0.5em;
+}
+
+.breadcrumbs > :last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.breadcrumbs a {
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.paper__kind {
+  display: flex;
+  align-items: center;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.paper__access {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid #9a9a9a;
+  color: var(--access);
+  line-height: 1;
+}
+
+.paper__access .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.paper__title {
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: clamp(1.5rem, 1.18rem + 1.3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.36;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+}
+
+.paper__authors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.paper__authors b,
+.paper__record b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.author__avatar {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: hsl(var(--hue) 46% 89%);
+  color: hsl(var(--hue) 46% 30%);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.author__name {
+  text-decoration: underline;
+  text-decoration-color: #a6a6a6;
+  text-underline-offset: 3px;
+}
+
+.paper__record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 18px;
+  padding: 14px 0;
+  border-block: 1px solid var(--rule);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.paper__doi {
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-decoration-color: #a6a6a6;
+  text-underline-offset: 3px;
+}
+
+.abstract {
+  position: relative;
+  margin-top: 32px;
+  padding: 0 28px 26px;
+  background: var(--panel);
+}
+
+.abstract::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 0;
+  width: 6px;
+  height: 22px;
+  background: var(--accent);
+}
+
+.abstract h2 {
+  display: inline-block;
+  padding: 13px 0 7px;
+  border-bottom: 3px solid var(--ink);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.abstract p {
+  max-width: 46em;
+  margin-top: 16px;
+  font-weight: 350;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- PDF ---------- */
+
+.pages {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 20px;
+  padding: 36px var(--gutter) 88px;
+  background: var(--desk);
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: var(--measure);
+  overflow: hidden;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 14px 30px -18px rgb(0 0 0 / 0.28);
+}
+
+.sheet canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.sheet[data-drawn="true"] canvas {
+  opacity: 1;
+}
+
+.pages__error {
+  padding: 48px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* いま読んでいるページ。紙の並びの中で、画面の右下に留まる */
+.pages__rail {
+  position: sticky;
+  bottom: var(--gutter);
+  z-index: 5;
+  justify-self: end;
+  height: 0;
+  margin-top: -20px;
+  pointer-events: none;
+}
+
+.pages__position {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 0.4em;
+  padding: 7px 12px;
+  background: rgb(0 0 0 / 0.84);
+  color: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease);
+}
+
+.pages__position[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.pages__position b {
+  font-weight: 700;
+}
+
+.pages__position span {
+  color: #a6a6a6;
+}
+
+.pages__position span::before {
+  content: "/ ";
+}
+
+/* 文字を選べるように重ねる透明な文字（PDF.js の textLayer） */
+.textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+}
+
+.textLayer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.textLayer span.markedContent {
+  top: 0;
+  height: 0;
+}
+
+.textLayer ::selection {
+  background: rgb(200 50 43 / 0.22);
+}
+
+.textLayer br::selection {
+  background: transparent;
+}
+
+.textLayer .endOfContent {
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: -1;
+  display: block;
+  cursor: default;
+  user-select: none;
+}
+
+/* ---------- フッター ---------- */
+
+/* 読み終えたところ。コメントするか、次の論文へ行くか */
+.site-footer {
+  background: #000;
+  color: #fff;
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  max-width: calc(var(--measure) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 56px var(--gutter) calc(52px + env(safe-area-inset-bottom));
+}
+
+.site-footer__random {
+  gap: 0.22em;
+  margin-left: auto;
+  font-size: clamp(3rem, 1.6rem + 7vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.site-footer__random .icon {
+  width: 0.62em;
+  height: 0.62em;
+  stroke-width: 1.5;
+}
+
+/* ---------- 403 と 404 ---------- */
+
+.notice {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 48px var(--gutter) 96px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.notice .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.notice h1 {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.notice__code {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+/* ---------- 狭い画面 ---------- */
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 18px;
+    --header: 52px;
+  }
+
+  .wordmark img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .wordmark__name {
+    font-size: 19px;
+  }
+
+  .site-header__random span {
+    display: none;
+  }
+
+  .site-header__random,
+  .reading-bar {
+    padding: 0 16px;
+  }
+
+  /* 読み進めたら、サイト名の代わりに題名を出す */
+  .site-header:has([data-reading="true"]) .wordmark > span {
+    display: none;
+  }
+
+  .site-header:has([data-reading="true"]) .wordmark {
+    padding-right: 10px;
+  }
+
+  .reading-bar {
+    gap: 12px;
+    padding-left: 12px;
+  }
+
+  .reading-bar .button {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .reading-bar .button span {
+    display: none;
+  }
+
+  .paper {
+    padding-top: 20px;
+    padding-bottom: 32px;
+  }
+
+  .paper__record .button {
+    width: 100%;
+    justify-content: center;
+    height: 44px;
+  }
+
+  .abstract {
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0 var(--gutter) 22px;
+  }
+
+  .abstract p {
+    line-height: 1.9;
+  }
+
+  /* 紙は画面の幅いっぱいに置く */
+  .pages {
+    gap: 8px;
+    padding: 8px 0 56px;
+  }
+
+  .sheet {
+    box-shadow: none;
+  }
+
+  .pages__rail {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    margin-top: -8px;
+    margin-right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .pages__position {
+    display: none;
+  }
+}

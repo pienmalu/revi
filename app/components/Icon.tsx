@@ -1,53 +1,26 @@
-/**
- * 操作に添える小さな図（SF Symbols に似せた線の図）。
- * 「＋」「‹」「↓」のような文字の記号は字の形や高さが揃わないので、図で描く。
- * 色は文字の色（currentColor）、大きさは文字の大きさ（1em）に合わせる。
- */
 const PATHS = {
-  plus: "M8 3v10M3 8h10",
-  minus: "M3 8h10",
-  chevronLeft: "M10 3 5 8l5 5",
-  chevronRight: "M6 3l5 5-5 5",
-  chevronDown: "M3.5 6 8 10.5 12.5 6",
-  chevronUp: "M3.5 10 8 5.5l4.5 4.5",
-  download: "M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10",
-  check: "M3 8.5 6.5 12 13 4.5",
-  xmark: "M4 4l8 8M12 4l-8 8",
-  /** 絞り込み（line.3.horizontal.decrease） */
-  filter: "M2.5 4.5h11M4.5 8h7M6.5 11.5h3",
-  /** 共有（square.and.arrow.up） */
-  share:
-    "M8 1.75v8M5.25 4.5 8 1.75l2.75 2.75M5.5 6.5H4.25a.75.75 0 0 0-.75.75v6a.75.75 0 0 0 .75.75h7.5a.75.75 0 0 0 .75-.75v-6a.75.75 0 0 0-.75-.75H10.5",
+  // 交差する2本の矢印（ランダムな論文へ）
+  shuffle:
+    "M2 18h1.4c1.3 0 2.500-.6 3.300-1.700l6.100-8.600c.7-1.100 2-1.700 3.300-1.700H22m-4-4 4 4-4 4M2 6h1.900c1.500 0 2.900.9 3.600 2.200M22 18h-5.900c-1.300 0-2.600-.7-3.300-1.800l-.5-.8m5.700-1.400 4 4-4 4",
+  comment: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  lock: "M7 11V7a5 5 0 0 1 10 0v4M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z",
 } as const;
 
-export type IconName = keyof typeof PATHS | "ellipsis";
-
-export function Icon({ name }: { name: IconName }) {
+export function Icon({ name }: { name: keyof typeof PATHS }) {
   return (
     <svg
       className="icon"
-      viewBox="0 0 16 16"
-      width="1em"
-      height="1em"
-      aria-hidden
-      focusable="false"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
     >
-      {name === "ellipsis" ? (
-        <g fill="currentColor">
-          <circle cx="3" cy="8" r="1.35" />
-          <circle cx="8" cy="8" r="1.35" />
-          <circle cx="13" cy="8" r="1.35" />
-        </g>
-      ) : (
-        <path
-          d={PATHS[name]}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      )}
+      <path d={PATHS[name]} />
     </svg>
   );
 }

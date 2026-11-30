@@ -15,6 +15,13 @@
       "when": 1790238970446,
       "tag": "0001_unique_version_content",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796019892108,
+      "tag": "0002_redesign",
+      "breakpoints": true
     }
   ]
 }

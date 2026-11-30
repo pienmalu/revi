@@ -11,5 +11,6 @@ export const config = {
     process.env.NODE_ENV !== "production"
       ? process.env.SLACK_DEV_SIGNING_SECRET || process.env.SLACK_SIGNING_SECRET
       : process.env.SLACK_SIGNING_SECRET,
-  slackAppToken: process.env.SLACK_APP_TOKEN,
+  /** 定期処理（Vercel Cron）の合言葉 */
+  cronSecret: process.env.CRON_SECRET,
 };

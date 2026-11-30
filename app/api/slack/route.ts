@@ -10,7 +10,7 @@ import { verifySlack } from "@/app/lib/slack/verify";
 // PDF の読み取りは時間がかかることがあるので、返事をしたあとも続けられるようにしておく
 export const maxDuration = 60;
 
-/** Slack の Events API とボタン・入力画面（Interactivity）の受け口 */
+/** Slack の Events API とボタン（Interactivity）の受け口 */
 export async function POST(req: NextRequest) {
   const body = await req.text();
   if (
@@ -25,17 +25,15 @@ export async function POST(req: NextRequest) {
     return new Response("invalid signature", { status: 401 });
   }
 
-  // ボタンや入力画面は payload=... の形で届く
+  // ボタンは payload=... の形で届く
   if (body.startsWith("payload=")) {
     const payload = JSON.parse(
       new URLSearchParams(body).get("payload") ?? "{}",
     ) as Interaction;
-    const { response, later } = await handleInteraction(payload);
+    const { later } = handleInteraction(payload);
     if (later)
       after(() => later().catch((err) => console.error("[slack]", err)));
-    return response
-      ? Response.json(response)
-      : new Response(null, { status: 200 });
+    return new Response(null, { status: 200 });
   }
 
   const data = JSON.parse(body) as {

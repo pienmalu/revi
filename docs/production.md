@@ -12,7 +12,7 @@
 
 初回は鍵付きの研究室用リンクから開く。
 リンクは手元の `output/access-link.txt` に保存し、Gitや配布ファイルには含めない。
-リンクを知る人は閲覧・編集できるため、研究室内で共有する。
+リンクを知る人は原稿を閲覧できるため、研究室内で共有する。
 
 ## 引き継いだデータ
 
@@ -35,7 +35,7 @@ node --import tsx scripts/migrate-local.ts --snapshot /absolute/path/to/backup -
 1. `slack-manifest.yaml` の受信先を `https://revi-eta.vercel.app/api/slack` にする。
 2. VercelのProduction環境に `SLACK_BOT_TOKEN` と `SLACK_SIGNING_SECRET` を登録する。
 3. 本番を再デプロイし、Slackアプリをテスト用チャンネルに招待する。
-4. PDF受付、確認OK、提出報告を試してから研究室で使う。
+4. PDFの登録、論文ページの表示、取り消しを試してから研究室で使う。
 
 `SLACK_APP_TOKEN` と `SLACK_DEV_SIGNING_SECRET` は本番では不要。
 DB・Blob・公開URL・定期処理用の環境変数は設定済み。
@@ -108,3 +108,16 @@ Lint・型チェック・ビルド、ローカルの拡大縮小とシート開�
 `GET /api/versions/[id]/comments/markdown` は既存の鍵認証を通し、UTF-8の添付ファイルをprivate/no-storeで返す。
 本番 `revi-gn9sxp7y6-123popopcorns-projects.vercel.app` に反映。PC・モバイル幅で実際のダウンロードと本文・返信を確認し、未認証の取得は401になることも確認した。
 フォーマットと認証・版の分離の追加テスト2件、Lint・型チェック・ビルドが成功。結果は `output/markdown-production.jsonl`。
+
+## 2026年11月30日の再設計（本番には未反映）
+
+[仕様](spec.md)に合わせてアプリを作り直した。本番のDBとデプロイは、この時点では以前のままである。
+反映するときは次の順で行う。
+
+1. NeonのDBをバックアップする（`0002_redesign` は表と列を消すため、元に戻せない）。
+2. 本番の `DATABASE_URL` を渡して `pnpm exec drizzle-kit migrate` を実行する。
+3. `vercel deploy --prod` で公開する。定期処理は `/api/cron/acm` に変わる。
+4. Slackアプリの説明を `slack-manifest.yaml` に合わせる。権限とイベントの購読は変わらない。
+5. 起動時のログか `output/access-link.txt` の研究室用リンクを、Slackのチャンネル上部に置く。
+
+以前のデモ資料3件は原稿として残る。Slackのスレッドにひも付いていないため、ランダム遷移の対象にはなるが、コメントのボタンは出ない。不要なら反映の前に消す。

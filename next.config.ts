@@ -1,8 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Excelと開発用DBはnode_modulesから読む。PDF.jsはworkerも含めてビルドする。
-  serverExternalPackages: ["exceljs", "@electric-sql/pglite"],
+  // 開発用DBはnode_modulesから読む。PDF.jsはworkerも含めてビルドする。
+  serverExternalPackages: ["@electric-sql/pglite"],
+  // 鍵を持たないブラウザには 403 のページ（app/forbidden.tsx）を返す
+  experimental: { authInterrupts: true },
   // PDF の読み取り（analyze.ts）が使う文字の対応表と標準フォントを、Vercel に一緒に置く
   outputFileTracingIncludes: {
     "/api/**/*": [
@@ -15,6 +17,18 @@ const nextConfig: NextConfig = {
   // 利用者データは実行環境で保持し、アプリの配布物には同梱しない。
   outputFileTracingExcludes: {
     "*": ["./data/**/*"],
+  },
+  async rewrites() {
+    return {
+      // Slack に返した直リンク（/d/<id>?k=鍵）は、鍵をクッキーに移す入口を先に通す
+      beforeFiles: [
+        {
+          source: "/d/:id",
+          has: [{ type: "query", key: "k" }],
+          destination: "/api/enter/:id",
+        },
+      ],
+    };
   },
   async headers() {
     return [

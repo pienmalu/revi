@@ -1,11 +1,10 @@
-// Slack から届いたものかの確かめ（署名）と、入力画面のまちがいの返し方
+// Slack から届いたものかの確かめ（署名）と、著者にするメンションの拾い方
 import "./setup";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { test } from "node:test";
-import { handleInteraction } from "../app/lib/slack/handlers";
+import { mentionsIn } from "../app/lib/slack/handlers";
 import { verifySlack } from "../app/lib/slack/verify";
-import * as db from "../app/lib/repo";
 
 test("署名が正しいものだけ受ける", () => {
   const secret = "s3cret";
@@ -27,22 +26,10 @@ test("署名が正しいものだけ受ける", () => {
   );
 });
 
-test("提出の報告で、受領メールが無ければその場で知らせる", async () => {
-  const d = await db.createDocument({ title: "t", normalizedTitle: "t" });
-  const { response, later } = await handleInteraction({
-    type: "view_submission",
-    user: { id: "U1" },
-    view: {
-      callback_id: "submission",
-      private_metadata: JSON.stringify({ documentId: d.id }),
-      state: { values: { receipt: { v: { files: [] } } } },
-    },
-  });
-  assert.equal(later, undefined);
-  assert.deepEqual(response, {
-    response_action: "errors",
-    errors: {
-      receipt: "受領メールのファイルかスクリーンショットを添えてください",
-    },
-  });
+test("メンションされた人を、ボットを除いてメンション順に拾う", () => {
+  assert.deepEqual(
+    mentionsIn("<@UBOT> <@UTANAKA> と <@USATO|sato> <@UTANAKA> です", "UBOT"),
+    ["UTANAKA", "USATO"],
+  );
+  assert.deepEqual(mentionsIn("<@UBOT>", "UBOT"), []);
 });

@@ -2,7 +2,7 @@
 # <あなたのアドレス> は Vercel のアドレス（例 revi.vercel.app）に置き換える
 display_information:
   name: れび
-  description: Slackに送られた原稿のPDFを版ごとに登録し、共著者の確認と提出の報告をまとめます
+  description: 原稿のPDFを論文ページにして、研究室のみんなから感想を集めます
   background_color: "#1d1d1f"
 features:
   bot_user:
@@ -12,10 +12,10 @@ oauth_config:
   scopes:
     bot:
       - channels:history # 公開チャンネルの PDF 投稿を受け取る
-      - groups:history # 非公開チャンネルの PDF 投稿を受け取る
-      - files:read # PDF と受領メールをダウンロードする
-      - chat:write # スレッドとチャンネルに投稿する
-      - users:read # 押した人・送った人の名前を調べる
+      - groups:history # 非公開チャンネルの投稿に、公開チャンネルで投稿し直すよう返す
+      - files:read # PDF をダウンロードする
+      - chat:write # スレッドに返信する
+      - users:read # 著者の氏名を調べる
 settings:
   event_subscriptions:
     request_url: https://<あなたのアドレス>/api/slack
