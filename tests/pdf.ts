@@ -1,7 +1,14 @@
 // テスト用の PDF を作る
 
-/** 簡単な PDF（Helvetica の英文、1ページ 45 行。1行目は大きな文字の題名） */
-export function makePdf(lines: string[], landscape = false) {
+/**
+ * 簡単な PDF（Helvetica の英文、1ページ 45 行。1行目は大きな文字の題名）。
+ * titleSizes を渡すと、1行目を空白で区切った語ごとに、その大きさで同じ行へ続けて書く
+ */
+export function makePdf(
+  lines: string[],
+  landscape = false,
+  titleSizes?: number[],
+) {
   const [w, h] = landscape ? [842, 595] : [595, 842];
   const pages: string[][] = [];
   for (let i = 0; i < lines.length; i += 45) pages.push(lines.slice(i, i + 45));
@@ -14,9 +21,17 @@ export function makePdf(lines: string[], landscape = false) {
   const kids: number[] = [];
   const esc = (t: string) => t.replace(/[\\()]/g, (c) => "\\" + c);
   for (const [pi, pg] of pages.entries()) {
+    const words = titleSizes ? pg[0].split(" ") : [pg[0]];
     const title =
       pi === 0 && pg.length
-        ? `BT /F1 20 Tf 50 ${h - 60} Td (${esc(pg[0])}) Tj ET\n`
+        ? `BT 50 ${h - 60} Td ` +
+          words
+            .map(
+              (w, i) =>
+                `/F1 ${titleSizes?.[i] ?? 20} Tf (${esc(i ? ` ${w}` : w)}) Tj`,
+            )
+            .join(" ") +
+          " ET\n"
         : "";
     const body = pg
       .slice(pi === 0 ? 1 : 0)

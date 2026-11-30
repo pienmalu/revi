@@ -86,3 +86,14 @@ test("PDF から題名とアブストラクトを読む", async () => {
   assert.equal(a.title, "Latency of Things");
   assert.equal(a.abstract, "We measure the latency of things.");
 });
+
+test("題名の中で文字の大きさが少し違っても、途中で切らない", async () => {
+  const a = await analyzePdf(
+    makePdf(
+      ["AWS EC2 Stable Diffusion Comparison", "Jinno Atsuya", "1 Introduction"],
+      false,
+      [16, 16, 15, 15, 15],
+    ),
+  );
+  assert.equal(a.title, "AWS EC2 Stable Diffusion Comparison");
+});

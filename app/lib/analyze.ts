@@ -69,6 +69,9 @@ export async function analyzePdf(buffer: Buffer): Promise<PdfAnalysis> {
   }
 }
 
+// 和文と欧文で書体が違うと、同じ題名でも文字の大きさが少し違う（16pt の英字と 15pt の和文など）
+const SAME_SIZE = 0.9;
+
 /** いちばん大きな文字が続く最初のまとまりを題名とみなす */
 function largestLine(items: TextItem[]): string | undefined {
   const sizeOf = (it: TextItem) =>
@@ -80,7 +83,7 @@ function largestLine(items: TextItem[]): string | undefined {
     const run: TextItem[] = [];
     for (const it of items) {
       // 語の間の空白は大きさを持たないことがあるので、文字のあるものだけで区切りを決める
-      if (!it.str.trim() || sizeOf(it) >= size) run.push(it);
+      if (!it.str.trim() || sizeOf(it) >= size * SAME_SIZE) run.push(it);
       else if (run.some((r) => r.str.trim())) break;
       else run.length = 0;
     }
