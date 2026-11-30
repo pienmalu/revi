@@ -43,16 +43,17 @@ PDF.jsはビルドに含め、PDF画面はブラウザで読み込む。
 手元の開発設定は本番と別に保つ。
 Vercel CLIで開発設定を取り込んだときは、`BASE_URL` を手元のURLに戻してから `pnpm slack:dev` を起動し直す。
 
-## 2026年11月30日の再設計（本番には未反映）
+## 2026年11月30日の再設計の反映
 
-[仕様](spec.md)に合わせてアプリを作り直した。本番のDBとデプロイは、この時点では以前のままである。
-反映するときは次の順で行う。
+[仕様](spec.md)に合わせて作り直した版を本番に反映した（`dpl_C2sPEGLpzVbkX6EsCrtn9cUzPedL`）。
 
-1. NeonのDBをバックアップする（`0002_redesign` は表と列を消すため、元に戻せない）。
-2. 本番の `DATABASE_URL` を渡して `pnpm exec drizzle-kit migrate` を実行する。
-3. `vercel deploy --prod` で公開する。定期処理は `/api/cron/acm` に変わる。
-4. 外の論文の候補は空なので、最初の収集を一度だけ手で呼ぶ（`curl -H "Authorization: Bearer $CRON_SECRET" https://revi-eta.vercel.app/api/cron/acm`）。
-5. Slackアプリの説明を `slack-manifest.yaml` に合わせる。権限とイベントの購読は変わらない。
-6. 起動時のログか `output/access-link.txt` の研究室用リンクを、Slackのチャンネル上部に置く。
+- 反映前のDBは、Neonのブランチ `backup-pre-redesign-20261130` に残している。
+- `0002_redesign` を適用したあと、以前の原稿6件（サンプル3件とSlackから登録した3件）を消した。原稿は0件から始まる。
+- 外の論文の候補は、Crossrefから集めた118件を入れた。以後は定期処理が1日1回足す。
+- Blobに残る以前のPDF（`pdfs/`）と書き込みPDF・受領ファイル（`copies/`、`receipts/`）は、どこからも参照されない。
 
-以前のデモ資料3件は原稿として残る。Slackのスレッドにひも付いていないため、ランダム遷移の対象にはなるが、コメントのボタンは出ない。不要なら反映の前に消す。
+デプロイ直後に候補が空のときは、定期処理を一度だけ手で呼ぶ。
+
+```sh
+curl -H "Authorization: Bearer $CRON_SECRET" https://revi-eta.vercel.app/api/cron/acm
+```
