@@ -1,9 +1,8 @@
-// PDF などのファイルの置き場所。
+// PDF の置き場所。
 // - BLOB_READ_WRITE_TOKEN があれば Vercel Blob（非公開）に置く（本番）
 // - 無ければ手元の data/files に置く（開発とテスト。テストでは FILES_DIR で別の場所にする）
 // 置き場所は「pdfs/<版のID>.pdf」という名前（key）で指す。Blob の URL は画面に出さず、API を通して返す。
 
-import { HttpError } from "./errors";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
@@ -24,7 +23,7 @@ export function validateFileKey(key: string) {
     key.includes("\0") ||
     key.split("/").some((part) => !part || part === "." || part === "..")
   ) {
-    throw new HttpError(400, "ファイルの保存先が不正です");
+    throw new Error("ファイルの保存先が不正です");
   }
 }
 

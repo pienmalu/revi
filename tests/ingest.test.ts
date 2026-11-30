@@ -99,6 +99,31 @@ test("著者でも送信者でもない人の似た PDF は、別の原稿にな
   );
 });
 
+test("改訂版をチャンネル直下に出したあと、そのスレッドで出した次の版も同じ原稿になる", async () => {
+  const lines = ["New Thread", ...paper(80)];
+  const first = await send(lines);
+  const second = await send(["New Thread", ...revise(lines.slice(1), 0.1)]);
+  assert.equal(second.document.id, first.document.id);
+  const third = await send(["New Thread", ...revise(lines.slice(1), 0.1)], {
+    sender: "U_STRANGER3",
+    thread: second.version.slack_ts!,
+  });
+  assert.equal(third.document.id, first.document.id);
+});
+
+test("改訂版で題名を読めなかったときは、前の題名を引き継ぐ", async () => {
+  const lines = ["Kept Title", ...paper(80)];
+  const first = await send(lines);
+  // 1ページ目に文字が無い PDF（スキャンした表紙など）では題名を読めない
+  const blank = Array<string>(45).fill(" ");
+  const untitled = await send([...blank, ...revise(lines.slice(1), 0.2)]);
+  assert.equal(untitled.document.id, first.document.id);
+  assert.equal(untitled.document.title, "Kept Title");
+  const third = await send([...blank, ...revise(lines.slice(1), 0.25)]);
+  assert.equal((await undoVersion(third.version.id, "U_HANA")).status, "done");
+  assert.equal((await db.getDocument(first.document.id))!.title, "Kept Title");
+});
+
 test("別のチャンネルの原稿とは比べない", async () => {
   const lines = ["Channels", ...paper(80)];
   const first = await send(lines);

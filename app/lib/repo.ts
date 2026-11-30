@@ -72,6 +72,7 @@ export type Candidate = DocumentRow & { in_thread: boolean };
 /**
  * 改訂版かどうかを比べる相手。同じスレッドの原稿と、
  * 同じチャンネルで送信者が過去に投稿したか著者に含まれる原稿。
+ * 同じスレッドには、改訂版をチャンネル直下に投稿してできたスレッドも含める。
  */
 export async function candidateDocuments(input: {
   channel: string;
@@ -80,11 +81,15 @@ export async function candidateDocuments(input: {
 }): Promise<Candidate[]> {
   const thread = input.threadTs ?? null;
   const asAuthor = JSON.stringify([{ slack_user_id: input.sender }]);
+  const inThread = sql`(${thread}::text IS NOT NULL
+    AND (d.slack_thread_ts = ${thread}
+      OR EXISTS (SELECT 1 FROM versions t
+                 WHERE t.document_id = d.id AND t.slack_ts = ${thread})))`;
   const list = await rows<Candidate>(
-    sql`SELECT d.*, (${thread}::text IS NOT NULL AND d.slack_thread_ts = ${thread}) AS in_thread
+    sql`SELECT d.*, ${inThread} AS in_thread
      FROM documents d
      WHERE d.slack_channel = ${input.channel}
-       AND ((${thread}::text IS NOT NULL AND d.slack_thread_ts = ${thread})
+       AND (${inThread}
          OR d.authors @> ${asAuthor}::jsonb
          OR EXISTS (SELECT 1 FROM versions v
                     WHERE v.document_id = d.id AND v.slack_user_id = ${input.sender}))`,

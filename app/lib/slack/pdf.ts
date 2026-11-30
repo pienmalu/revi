@@ -30,7 +30,9 @@ export type SlackMessage = {
   mentions: string[];
 };
 
-const MAX_BYTES = 100 * 1024 * 1024;
+// 無料枠の Blob（容量1GB）と関数のメモリに収まるよう、論文として大きすぎるものは断る
+const MAX_MB = 30;
+const MAX_BYTES = MAX_MB * 1024 * 1024;
 
 async function download(file: SlackFile) {
   // 大きなファイルなどでは、イベントにダウンロード先が付いてこないことがある
@@ -40,7 +42,7 @@ async function download(file: SlackFile) {
   if (!info?.url_private_download)
     throw new Error("ダウンロード先が分かりません");
   if ((info.size ?? 0) > MAX_BYTES)
-    throw new IngestError("100MB より大きい PDF は登録できません");
+    throw new IngestError(`${MAX_MB}MB より大きい PDF は登録できません`);
   const res = await fetch(info.url_private_download, {
     headers: { Authorization: `Bearer ${config.slackBotToken}` },
   });

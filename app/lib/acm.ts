@@ -57,7 +57,10 @@ export function candidateOf(
 
 async function sample(type: string): Promise<CrossrefWork[]> {
   const url = `https://api.crossref.org/prefixes/${PREFIX}/works?sample=${SAMPLE}&filter=type:${type}&select=DOI,type,title,container-title,page,issued`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+  const res = await fetch(url, {
+    headers: { "User-Agent": "revi (lab-internal paper randomizer)" },
+    signal: AbortSignal.timeout(20_000),
+  });
   if (!res.ok) throw new Error(`Crossref が HTTP ${res.status} を返しました`);
   const body = (await res.json()) as { message?: { items?: CrossrefWork[] } };
   return body.message?.items ?? [];
@@ -65,9 +68,15 @@ async function sample(type: string): Promise<CrossrefWork[]> {
 
 /** 会議録と論文誌から無作為に取り、候補に加える。加えた件数を返す */
 export async function collectAcmPapers() {
-  const works = (
-    await Promise.all(["proceedings-article", "journal-article"].map(sample))
-  ).flat();
+  // 片方が一時的に失敗しても、取れたほうは加える。両方失敗したときだけ失敗にする
+  const results = await Promise.allSettled(
+    ["proceedings-article", "journal-article"].map(sample),
+  );
+  const failed = results.flatMap((r) => (r.status === "rejected" ? r : []));
+  if (failed.length === results.length) throw failed[0].reason;
+  const works = results.flatMap((r) =>
+    r.status === "fulfilled" ? r.value : [],
+  );
   const candidates = works.flatMap((w) => candidateOf(w) ?? []);
   return db.addAcmPapers(candidates);
 }

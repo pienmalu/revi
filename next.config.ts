@@ -7,13 +7,12 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   // 鍵を持たないブラウザには 403 のページ（app/forbidden.tsx）を返す
   experimental: { authInterrupts: true },
-  // PDF の読み取り（analyze.ts）が使う文字の対応表と標準フォントを、Vercel に一緒に置く
+  // PDF の読み取り（analyze.ts）が使う文字の対応表と標準フォントを、Slack の受け口に一緒に置く
   outputFileTracingIncludes: {
-    "/api/**/*": [
+    "/api/slack": [
       "./node_modules/pdfjs-dist/cmaps/**",
       "./node_modules/pdfjs-dist/standard_fonts/**",
       "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
-      "./db/migrations/**",
     ],
   },
   // 利用者データは実行環境で保持し、アプリの配布物には同梱しない。

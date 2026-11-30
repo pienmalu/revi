@@ -11,7 +11,7 @@
     "postinstall": "node scripts/copy-pdfjs.mjs",
     "predev": "node scripts/copy-pdfjs.mjs",
     "prebuild": "node scripts/copy-pdfjs.mjs",
-    "dev": "next dev --turbo -p 3000",
+    "dev": "next dev -p 3000",
     "slack:dev": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/slack-dev.ts",
     "build": "next build --webpack",
     "start": "next start",

@@ -8,7 +8,6 @@ data
 next-env.d.ts
 *.tsbuildinfo
 public/pdfjs
-app/styles/vendor
 
 .pnpm-store
 output

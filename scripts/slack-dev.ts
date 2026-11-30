@@ -34,27 +34,20 @@ async function relay(body: string, contentType: string) {
   });
   if (!res.ok)
     throw new Error(`手元の /api/slack が HTTP ${res.status} を返しました`);
-  const text = await res.text();
-  return text ? (JSON.parse(text) as Record<string, unknown>) : undefined;
 }
 
 const client = new SocketModeClient({ appToken });
 
 client.on("slack_event", async ({ ack, type, body }) => {
   try {
-    if (type === "events_api") {
-      await ack();
+    await ack();
+    if (type === "events_api")
       await relay(JSON.stringify(body), "application/json");
-    } else if (type === "interactive") {
-      // 入力画面のまちがい（response_action: errors）は、ack で Slack に返す
-      const response = await relay(
+    else if (type === "interactive")
+      await relay(
         `payload=${encodeURIComponent(JSON.stringify(body))}`,
         "application/x-www-form-urlencoded",
       );
-      await ack(response);
-    } else {
-      await ack();
-    }
   } catch (err) {
     console.error(
       "[slack:dev] 手元のサーバーに渡せませんでした（pnpm dev は動いていますか？）",

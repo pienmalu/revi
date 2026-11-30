@@ -63,7 +63,9 @@ export async function ingestPdf(input: {
       return { document, version: same, isNewDocument: false, duplicate: true };
   }
 
-  const title = analysis.title || input.filename.replace(/\.pdf$/i, "");
+  // 改訂版で題名を読めなかったときは、ファイル名にせず今の題名を引き継ぐ
+  const title =
+    analysis.title || document?.title || input.filename.replace(/\.pdf$/i, "");
   const isNewDocument = !document;
   // 保存できなかった PDF の行を DB に残さないよう、先にファイルを置く
   const versionId = db.newId();
