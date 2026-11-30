@@ -10,6 +10,18 @@ import { verifySlack } from "@/app/lib/slack/verify";
 // PDF の読み取りは時間がかかることがあるので、返事をしたあとも続けられるようにしておく
 export const maxDuration = 60;
 
+/** 送ってきた Slack アプリの ID（署名が合わないときの手がかり。署名前なので信用はしない） */
+function appIdOf(body: string) {
+  try {
+    const data = body.startsWith("payload=")
+      ? JSON.parse(new URLSearchParams(body).get("payload") ?? "{}")
+      : JSON.parse(body);
+    return String(data.api_app_id ?? "不明");
+  } catch {
+    return "不明";
+  }
+}
+
 /** Slack の Events API とボタン（Interactivity）の受け口 */
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -24,7 +36,7 @@ export async function POST(req: NextRequest) {
   ) {
     console.warn(
       config.slackSigningSecret
-        ? "[slack] 署名が合いません（SLACK_SIGNING_SECRET が別のアプリのものかもしれません）"
+        ? `[slack] 署名が合いません。送ってきたアプリ ${appIdOf(body)} の Signing Secret を SLACK_SIGNING_SECRET に入れてください`
         : "[slack] SLACK_SIGNING_SECRET が未設定です",
     );
     return new Response("invalid signature", { status: 401 });
