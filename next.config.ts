@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // 開発用DBはnode_modulesから読む。PDF.jsはworkerも含めてビルドする。
   serverExternalPackages: ["@electric-sql/pglite"],
+  // 手元では 127.0.0.1 でも開けるようにする（鍵を覚えていないブラウザの表示を試すため）
+  allowedDevOrigins: ["127.0.0.1"],
   // 鍵を持たないブラウザには 403 のページ（app/forbidden.tsx）を返す
   experimental: { authInterrupts: true },
   // PDF の読み取り（analyze.ts）が使う文字の対応表と標準フォントを、Vercel に一緒に置く
