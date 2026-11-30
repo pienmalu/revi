@@ -1,6 +1,6 @@
 // Slack から届くもの（イベント・ボタン）の振り分け。
 // 受け方（Vercel で HTTP で受けるか、手元で Socket Mode で受けるか）には関係なく動く。
-import { botInfo, post } from "./core";
+import { botInfo, post, slack } from "./core";
 import {
   handlePdf,
   onUndo,
@@ -30,17 +30,42 @@ export function mentionsIn(text: string, botUserId: string) {
   return [...new Set(ids)].filter((id) => id !== botUserId);
 }
 
+const isPdf = (f: SlackFile) =>
+  f.filetype === "pdf" || f.mimetype === "application/pdf";
+
+/**
+ * イベントに付いてくるファイルは、種類などが省かれていることがある
+ * （file_access: "check_file_info"）。そのときは files.info で引き直す。
+ */
+async function withDetails(file: SlackFile): Promise<SlackFile> {
+  if (file.filetype || file.mimetype) return file;
+  const { file: info } = await slack().files.info({ file: file.id });
+  return { ...file, ...(info as SlackFile) };
+}
+
 /** Events API のイベント（event_callback の event） */
 export async function handleEvent(event: MessageEvent) {
   if (event.type !== "message" || event.bot_id || !event.user) return;
-  const pdfs = (event.files ?? []).filter(
-    (f) => f.filetype === "pdf" || f.mimetype === "application/pdf",
-  );
-  if (!pdfs.length) return;
-  // 関係のない PDF も多いので、ボットをメンションしたときだけ登録する
+  if (!event.files?.length) return;
+  // 関係のない添付も多いので、ボットをメンションしたときだけ登録する
   const { botUserId } = await botInfo();
   const text = event.text ?? "";
-  if (!botUserId || !text.includes(`<@${botUserId}`)) return;
+  if (!botUserId || !text.includes(`<@${botUserId}`)) {
+    // メンションしたのに何も返らないときの手がかり（別のボットのトークンになっていないか）
+    if (text.includes("<@"))
+      console.log(
+        `[slack] このボット（${botUserId}）へのメンションが無いので登録しません: ${mentionsIn(text, "").join(",")}`,
+      );
+    return;
+  }
+  const files = await Promise.all(event.files.map(withDetails));
+  const pdfs = files.filter(isPdf);
+  if (!pdfs.length) {
+    console.log(
+      `[slack] PDF が添付されていません: ${files.map((f) => f.filetype ?? f.mimetype ?? "?").join(",")}`,
+    );
+    return;
+  }
   // コメントは登録したスレッドで受けるので、研究室の全員が見られる公開チャンネルに限る
   if (event.channel_type !== "channel") {
     await post(

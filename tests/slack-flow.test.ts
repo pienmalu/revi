@@ -30,6 +30,16 @@ before(() => {
         user: { name: user, profile: names[user] },
       }),
     },
+    files: {
+      info: record("files.info", ({ file }) => ({
+        file: {
+          id: file,
+          name: `${String(file)}.pdf`,
+          filetype: "pdf",
+          url_private_download: "https://files.slack.test/x.pdf",
+        },
+      })),
+    },
     chat: {
       postMessage: record("postMessage", () => ({ ts: "9999.0001" })),
       postEphemeral: record("postEphemeral", () => ({})),
@@ -89,6 +99,16 @@ test("ボットへのメンションが無い PDF は登録しない", async () 
   await handleEvent(event);
   assert.equal(await db.findVersionBySlackFile(id), undefined);
   assert.equal(calls.length, 0);
+});
+
+test("種類が省かれた添付（check_file_info）は、files.info で引き直して登録する", async () => {
+  const { id, event } = post({ text: "<@UBOT>" });
+  event.files = [
+    { id, mode: "file_access", file_access: "check_file_info" },
+  ] as unknown as typeof event.files;
+  await handleEvent(event);
+  assert.ok(await db.findVersionBySlackFile(id));
+  assert.equal(sent("files.info").length, 1);
 });
 
 test("非公開チャンネルでは登録せず、公開チャンネルで投稿し直すよう返す", async () => {

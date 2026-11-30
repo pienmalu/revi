@@ -22,6 +22,11 @@ export async function POST(req: NextRequest) {
       body,
     )
   ) {
+    console.warn(
+      config.slackSigningSecret
+        ? "[slack] 署名が合いません（SLACK_SIGNING_SECRET が別のアプリのものかもしれません）"
+        : "[slack] SLACK_SIGNING_SECRET が未設定です",
+    );
     return new Response("invalid signature", { status: 401 });
   }
 
