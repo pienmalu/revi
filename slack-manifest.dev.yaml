@@ -5,7 +5,7 @@ display_information:
   background_color: "#707070"
 features:
   bot_user:
-    display_name: れび (dev)
+    display_name: revi (dev)
     always_online: false
 oauth_config:
   scopes:
