@@ -87,7 +87,7 @@ function Sheet({
   doc: PDFDocumentProxy;
   number: number;
   ratio: number;
-  onCurrent(page: number | ((page: number) => number)): void;
+  onCurrent(page: number): void;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -106,10 +106,7 @@ function Sheet({
     );
     // 画面の中央の線にかかっているページを「いま読んでいるページ」とする
     const center = new IntersectionObserver(
-      ([entry]) =>
-        onCurrent((page) =>
-          entry.isIntersecting ? number : page === number ? 0 : page,
-        ),
+      ([entry]) => entry.isIntersecting && onCurrent(number),
       { rootMargin: "-50% 0px -50% 0px" },
     );
     // 幅が変わったら描き直す。変わっている途中は待つ
@@ -135,6 +132,7 @@ function Sheet({
     if (!near || !width) return;
     let cancelled = false;
     let task: RenderTask | undefined;
+    let layer: InstanceType<Pdfjs["TextLayer"]> | undefined;
     const target = canvas.current!;
     const text = textLayer.current!;
     (async () => {
@@ -160,15 +158,17 @@ function Sheet({
       // 文字を選んでコピーできるよう、透明な文字を重ねる
       text.replaceChildren();
       text.style.setProperty("--scale-factor", String(scale));
-      await new lib.TextLayer({
+      layer = new lib.TextLayer({
         textContentSource: page.streamTextContent(),
         container: text,
         viewport: page.getViewport({ scale }),
-      }).render();
+      });
+      await layer.render();
     })().catch(() => {});
     return () => {
       cancelled = true;
       task?.cancel();
+      layer?.cancel();
       target.width = target.height = 0;
       text.replaceChildren();
       setDrawn(false);

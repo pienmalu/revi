@@ -6,9 +6,15 @@ let client: WebClient | undefined;
 let auth: Promise<{ botUserId?: string }> | undefined;
 
 export function slack() {
+  if (client) return client;
   if (!config.slackBotToken) throw new Error("SLACK_BOT_TOKEN が未設定です");
-  client ??= new WebClient(config.slackBotToken);
-  return client;
+  return (client = new WebClient(config.slackBotToken));
+}
+
+/** テストで、Slack へ送らない代わりの送り先に差し替える */
+export function useSlackClient(fake: unknown) {
+  client = fake as WebClient;
+  auth = undefined;
 }
 
 /** ボット自身の ID（一度だけ引く） */

@@ -27,7 +27,6 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
           <span>Random</span>
         </RandomLink>
       </div>
-      <div className="site-header__progress" aria-hidden="true" />
     </header>
   );
 }

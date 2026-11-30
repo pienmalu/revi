@@ -44,7 +44,7 @@ pnpm build
 
 ```bash
 curl -i http://localhost:3000/d/<原稿ID>
-curl -i -H "RSC: 1" http://localhost:3000/d/<原稿ID>
+curl -iL -H "RSC: 1" http://localhost:3000/d/<原稿ID>
 curl -i http://localhost:3000/api/versions/<版ID>/pdf
 ```
 

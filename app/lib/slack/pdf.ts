@@ -100,13 +100,17 @@ export async function handlePdf(file: SlackFile, msg: SlackMessage) {
       }),
     ],
   );
-  // 「Slack でコメントする」の行き先。スレッド内の投稿へのリンクは、スレッドを開く
-  if (reply.ts) {
+  // 「Slack でコメントする」の行き先。スレッド内の投稿へのリンクは、スレッドを開く。
+  // 取れなくても登録は済んでいるので、失敗として扱わない（ボタンが出ないだけ）
+  if (!reply.ts) return;
+  try {
     const { permalink } = await slack().chat.getPermalink({
       channel: msg.channel,
       message_ts: reply.ts,
     });
     if (permalink) await db.setThreadUrl(version.id, permalink);
+  } catch (err) {
+    console.error("[slack] スレッドへのリンクを取れませんでした", err);
   }
 }
 
@@ -128,7 +132,7 @@ export async function reportFailure(
 export type ActionBody = {
   user: { id: string };
   channel?: { id: string };
-  message?: { ts: string };
+  message?: { ts: string; thread_ts?: string };
   container?: { channel_id?: string; message_ts?: string };
 };
 
@@ -143,7 +147,8 @@ export async function onUndo(b: ActionBody, versionId: string) {
       await slack().chat.postEphemeral({
         channel: where.channel,
         user: b.user.id,
-        thread_ts: where.ts,
+        // 返信そのものではなく、スレッドの親を指す
+        thread_ts: b.message?.thread_ts ?? where.ts,
         text: "取り消せるのは、PDF を投稿した本人だけです。",
       });
     return;

@@ -66,7 +66,7 @@ export default async function PaperPage({ params }: Props) {
                       {initial}
                     </span>
                     <span>
-                      <span className="author__name">{author.name}</span>
+                      {author.name}
                       {index < document.authors.length - 1 && ","}
                     </span>
                   </span>

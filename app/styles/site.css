@@ -156,21 +156,6 @@ a {
   transform: translateX(0.12em);
 }
 
-/* 帯の下の灰色の線。黒く伸びた分が、読み終えた量 */
-.site-header__progress {
-  height: 4px;
-  background: var(--rule);
-}
-
-.site-header__progress::after {
-  content: "";
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform: scaleX(var(--read, 0));
-  transform-origin: left;
-}
-
 .reading-bar {
   flex: 1;
   min-width: 0;
@@ -330,7 +315,7 @@ a {
   letter-spacing: -0.005em;
   text-wrap: balance;
   word-break: auto-phrase;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .paper__authors {
@@ -367,12 +352,6 @@ a {
   line-height: 1;
 }
 
-.author__name {
-  text-decoration: underline;
-  text-decoration-color: #a6a6a6;
-  text-underline-offset: 3px;
-}
-
 .paper__record {
   display: flex;
   flex-wrap: wrap;
@@ -388,9 +367,6 @@ a {
 
 .paper__doi {
   font-variant-numeric: tabular-nums;
-  text-decoration: underline;
-  text-decoration-color: #a6a6a6;
-  text-underline-offset: 3px;
 }
 
 .abstract {
