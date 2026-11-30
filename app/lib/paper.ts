@@ -1,4 +1,4 @@
-// パロディ論文ページに出す書誌（docs/spec.md の 6 章）。
+// パロディ論文ページに出す書誌（docs/spec.md の 5 章）。
 import { cookies } from "next/headers";
 import { forbidden, notFound } from "next/navigation";
 import { cache } from "react";

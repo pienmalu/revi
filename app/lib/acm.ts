@@ -1,4 +1,4 @@
-// 外の論文の候補集め（docs/spec.md の 4 章「外部論文の対象条件」）。
+// 外の論文の候補集め（docs/spec.md の 3 章「外部論文の対象条件」）。
 // 1日1回 Crossref から ACM の論文を無作為に取り、条件に合うものを acm_papers に貯める。
 import * as db from "./repo";
 
