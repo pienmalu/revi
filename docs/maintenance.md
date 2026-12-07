@@ -10,7 +10,7 @@
 | `app/api/enter/[id]`              | 鍵つきの直リンクを処理し、鍵をクッキーに移して論文ページへ送る |
 | `app/api/versions/[id]/pdf`       | PDF の配信                                                     |
 | `app/api/slack`                   | Slack のイベントとボタン操作を受信して振り分ける               |
-| `app/api/cron/acm`                | 外の論文の候補を足す定期処理                                   |
+| `app/api/cron/acm`                | 外部論文の候補を追加する定期処理                               |
 | `app/lib/lottery.ts`              | 研究室内原稿枠と ACM 枠の抽選                                  |
 | `app/lib/acm.ts`                  | Crossref からの収集と対象条件                                  |
 | `app/lib/ingest.ts`、`analyze.ts` | PDF の解析、改訂版の判定、取り消し                             |
@@ -68,18 +68,18 @@ Vercel Hobby でアプリを動かし、Neon Free に記録、非公開の Verce
 本番は Slack から直接受信するため、手元用の中継と `SLACK_APP_TOKEN` は不要である。
 [本番用の設定](../slack-manifest.yaml)の受信 URL を公開先に合わせる。
 
-外の論文の候補は、[定期処理](../vercel.json)が 1 日 1 回（日本時間の午前 3 時）足す。
+外部論文の候補は、[定期処理](../vercel.json)が 1 日 1 回（日本時間の午前 3 時）追加する。
 Vercel は設定済みの `CRON_SECRET` を認証ヘッダーに付けて呼び出す。
 デプロイ直後は候補が空なので、最初の 1 回は手で呼ぶ（[本番環境](production.md)）。
 
-DB の表を作成および変更するコマンドは次のとおりである。
+DB のテーブルを作成および変更するコマンドは次のとおりである。
 本番専用の環境に `DATABASE_URL` を渡し、ローカル開発用の設定は切り替えない。
 
 ```bash
 pnpm exec drizzle-kit migrate
 ```
 
-表を消す変更は元に戻せないため、適用の前に Neon でブランチを作ってバックアップにする。
+テーブルを消す変更は元に戻せないため、適用の前に Neon でブランチを作ってバックアップにする。
 
 `drizzle-kit generate` は列の増減が重なると対話で確認を求める。
 対話できない環境では `--custom` で空の SQL を作って手で書き、`meta/` のスナップショットを新しいスキーマに合わせる。
