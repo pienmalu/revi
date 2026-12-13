@@ -39,6 +39,8 @@ pnpm format:check
 pnpm build
 ```
 
+PR と `main` への push では、GitHub Actions が同じ 5 つを自動で実行する（`.github/workflows/check.yml`）。
+
 自動テストは一時ファイルとメモリ内 DB を使い、実際の Slack と Crossref には接続しない。
 本番の接続情報を渡さずに実行する。
 
