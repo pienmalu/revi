@@ -1,1 +1,1 @@
-export const SITE_NAME = "れび Digital Library";
+export const SITE_NAME = "revi Digital Library";

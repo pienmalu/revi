@@ -88,7 +88,7 @@ pnpm exec drizzle-kit migrate
 
 実際の保存先と手順は [本番環境](production.md) を参照する。
 
-Web の表示名は「れび Digital Library」（短縮名「れび」）、英語表記とパッケージ名は「revi」とする。
+Web の表示名は「revi Digital Library」（短縮名「れび」）、英語表記とパッケージ名は「revi」とする。
 Web のアイコンには `app/icon.png` を使う。
 Slack のアイコンは管理画面の「Basic Information → Display Information」で同じ画像を設定する。
 
